@@ -1,0 +1,15 @@
+name: Deploy Nexorra
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v3
+      - name: Deploy Ready
+        run: echo "Deploying Nexorra Skill Swap Platform"
+

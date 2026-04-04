@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Nexorra — Swap Skills, Grow Together</title>
+
+  <!-- Google Fonts: Syne (headings) + DM Sans (body text) -->
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet"/>
+
+  <!-- ✦ External stylesheet (all visual styling lives here) -->
+  <link rel="stylesheet" href="nexorra.css"/>
+</head>
+<body>
+
+<!-- ════════════════════════════════════════════
+     TOAST CONTAINER
+     Toasts are injected here dynamically by JS.
+════════════════════════════════════════════ -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ════════════════════════════════════════════
+     NAVIGATION
+════════════════════════════════════════════ -->
+<nav>
+  <a class="logo" href="#">Nex<span>orra</span></a>
+
+  <!-- Desktop nav links (hidden on mobile by CSS) -->
+  <div class="nav-links">
+    <a href="#how">How it works</a>
+    <a href="#skills">Browse Skills</a>
+    <a href="#swaps">Live Swaps</a>
+  </div>
+
+  <!-- Desktop auth buttons + user info -->
+  <div class="nav-actions">
+    <!-- Shown when logged out -->
+    <div id="navGuest">
+      <button class="btn-nav-login"  onclick="openModal('loginModal')">Log In</button>
+      <button class="btn-nav-signup" onclick="openModal('signupModal')">Get Started →</button>
+    </div>
+
+    <!-- Shown when logged in -->
+    <div class="nav-user" id="navUser">
+      <div class="nav-avatar" id="navAvatar"
+           onclick="openModal('profileModal')"
+           role="button" tabindex="0"
+           aria-label="Open profile">JD</div>
+      <span class="nav-username" id="navUsername">User</span>
+      <button class="btn-nav-logout" onclick="doLogout()">Log Out</button>
+    </div>
+  </div>
+
+  <!-- Hamburger button — visible on mobile only (CSS shows it) -->
+  <button class="nav-hamburger" id="hamburger"
+          onclick="toggleMobileMenu()"
+          aria-label="Toggle navigation menu"
+          aria-expanded="false">
+    <span></span>
+    <span></span>
+    <span></span>
+  </button>
+</nav>
+
+<!-- ════════════════════════════════════════════
+     MOBILE MENU DRAWER
+     Opens/closes via JS toggleMobileMenu()
+════════════════════════════════════════════ -->
+<div class="mobile-menu" id="mobileMenu" role="navigation" aria-label="Mobile navigation">
+  <a href="#how">How it works</a>
+  <a href="#skills">Browse Skills</a>
+  <a href="#swaps">Live Swaps</a>
+  <div class="mobile-menu-actions">
+    <button class="btn-nav-login"  onclick="openModal('loginModal'); toggleMobileMenu()">Log In</button>
+    <button class="btn-nav-signup" onclick="openModal('signupModal'); toggleMobileMenu()">Get Started →</button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     DASHBOARD PANEL  (visible only when logged in)
+════════════════════════════════════════════ -->
+<div class="dashboard-panel" id="dashboardPanel">
+  <div class="dashboard-inner">
+    <div class="dashboard-header">
+      <div class="dashboard-greeting">
+        Welcome back, <span id="dashName">User</span> 👋
+      </div>
+      <button class="btn-primary"
+              onclick="openModal('skillSwapModal')"
+              style="font-size:0.88rem;padding:11px 24px;">
+        + Post a Swap
+      </button>
+    </div>
+
+    <!-- Navigation Action Grid (Home / Profile / Dashboard / Settings) -->
+    <div class="action-grid">
+      <div class="action-card dash"
+           onclick="toast('📊 Dashboard coming soon!', 'info')"
+           role="button" tabindex="0">
+        <div class="action-icon">📊</div>
+        <div class="action-label">Dashboard</div>
+        <div class="action-desc">Your activity overview</div>
+      </div>
+      <div class="action-card prof"
+           onclick="openModal('profileModal')"
+           role="button" tabindex="0">
+        <div class="action-icon">👤</div>
+        <div class="action-label">Profile</div>
+        <div class="action-desc">Edit your info &amp; bio</div>
+      </div>
+      <div class="action-card swap"
+           onclick="openModal('skillSwapModal')"
+           role="button" tabindex="0">
+        <div class="action-icon">⇄</div>
+        <div class="action-label">Skill Swap</div>
+        <div class="action-desc">Manage your offers</div>
+      </div>
+      <div class="action-card sett"
+           onclick="openModal('settingsModal')"
+           role="button" tabindex="0">
+        <div class="action-icon">⚙️</div>
+        <div class="action-label">Settings</div>
+        <div class="action-desc">Account preferences</div>
+      </div>
+    </div>
+
+    <!-- Quick Stats Row -->
+    <div class="quick-stats">
+      <div class="q-stat">
+        <div class="q-stat-val green"  id="qSwaps">0</div>
+        <div class="q-stat-label">Active Swaps</div>
+      </div>
+      <div class="q-stat">
+        <div class="q-stat-val purple" id="qSkills">0</div>
+        <div class="q-stat-label">Skills Listed</div>
+      </div>
+      <div class="q-stat">
+        <div class="q-stat-val pink">0</div>
+        <div class="q-stat-label">Messages</div>
+      </div>
+      <div class="q-stat">
+        <div class="q-stat-val teal">0</div>
+        <div class="q-stat-label">Connections</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     HERO SECTION
+════════════════════════════════════════════ -->
+<section class="hero" id="heroSection">
+  <div class="hero-glow"></div>
+  <div class="hero-badge">✦ The Skill Exchange Platform</div>
+  <h1>Trade What You <em>Know</em><br/>For What You <em>Need</em></h1>
+  <p class="hero-sub">
+    Nexorra connects people who want to exchange skills — teach what you're
+    great at, learn what you've always wanted. No money, just value.
+  </p>
+  <div class="hero-actions">
+    <button class="btn-primary" onclick="openModal('signupModal')">Start Swapping →</button>
+    <a href="#how" class="btn-ghost">See How It Works</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">12K+</div><div class="stat-label">Active Members</div></div>
+    <div class="stat"><div class="stat-num">340+</div><div class="stat-label">Skill Categories</div></div>
+    <div class="stat"><div class="stat-num">8.4K</div><div class="stat-label">Swaps Completed</div></div>
+    <div class="stat"><div class="stat-num">98%</div><div class="stat-label">Satisfaction Rate</div></div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     MARQUEE — scrolling skill categories ribbon
+════════════════════════════════════════════ -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <!-- Items are duplicated so the loop appears seamless -->
+    <span class="marquee-item"><span class="marquee-dot"></span> Web Development</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Graphic Design</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Photography</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Music Production</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Video Editing</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Language Learning</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Data Science</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Copywriting</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Illustration</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> UX Design</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Animation</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Marketing</span>
+    <!-- duplicate set for seamless loop -->
+    <span class="marquee-item"><span class="marquee-dot"></span> Web Development</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Graphic Design</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Photography</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Music Production</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Video Editing</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Language Learning</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Data Science</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Copywriting</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Illustration</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> UX Design</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Animation</span>
+    <span class="marquee-item"><span class="marquee-dot"></span> Marketing</span>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     HOW IT WORKS
+════════════════════════════════════════════ -->
+<section id="how">
+  <div class="section-tag">↳ How It Works</div>
+  <h2 class="section-title">Three steps to your first swap</h2>
+  <div class="steps">
+    <div class="step-card reveal">
+      <span class="step-num">01</span>
+      <div class="step-icon">🧠</div>
+      <h3>List Your Skills</h3>
+      <p>Tell us what you're good at — design, coding, languages, cooking, music — and what you'd love to learn in return.</p>
+    </div>
+    <div class="step-card reveal" style="transition-delay:0.1s;">
+      <span class="step-num">02</span>
+      <div class="step-icon">🔍</div>
+      <h3>Find Your Match</h3>
+      <p>Our smart matching engine surfaces people whose skills complement yours perfectly. Browse, filter, or let us find them for you.</p>
+    </div>
+    <div class="step-card reveal" style="transition-delay:0.2s;">
+      <span class="step-num">03</span>
+      <div class="step-icon">🤝</div>
+      <h3>Start Swapping</h3>
+      <p>Connect, schedule sessions, and start trading knowledge. Both parties grow — no invoices, no awkward money talk.</p>
+    </div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     BROWSE SKILLS
+════════════════════════════════════════════ -->
+<section id="skills">
+  <div class="skills-header">
+    <div>
+      <div class="section-tag">↳ Browse Skills</div>
+      <h2 class="section-title">What can you offer?</h2>
+    </div>
+    <button class="btn-ghost" onclick="openModal('skillSwapModal')">+ Offer a Skill</button>
+  </div>
+  <div class="skill-pills reveal">
+    <div class="pill"><span class="pill-emoji">💻</span> Web Development</div>
+    <div class="pill"><span class="pill-emoji">🎨</span> Graphic Design</div>
+    <div class="pill"><span class="pill-emoji">📸</span> Photography</div>
+    <div class="pill"><span class="pill-emoji">🎵</span> Music Production</div>
+    <div class="pill"><span class="pill-emoji">✂️</span> Video Editing</div>
+    <div class="pill"><span class="pill-emoji">🌍</span> Languages</div>
+    <div class="pill"><span class="pill-emoji">📊</span> Data Science</div>
+    <div class="pill"><span class="pill-emoji">✍️</span> Copywriting</div>
+    <div class="pill"><span class="pill-emoji">🎭</span> Acting &amp; Improv</div>
+    <div class="pill"><span class="pill-emoji">🍳</span> Cooking</div>
+    <div class="pill"><span class="pill-emoji">🧘</span> Yoga &amp; Wellness</div>
+    <div class="pill"><span class="pill-emoji">📐</span> UX / UI Design</div>
+    <div class="pill"><span class="pill-emoji">🎬</span> Animation</div>
+    <div class="pill"><span class="pill-emoji">📈</span> Digital Marketing</div>
+    <div class="pill"><span class="pill-emoji">🎸</span> Guitar / Music</div>
+    <div class="pill"><span class="pill-emoji">🧬</span> Bioinformatics</div>
+    <div class="pill"><span class="pill-emoji">✏️</span> Illustration</div>
+    <div class="pill"><span class="pill-emoji">🏋️</span> Personal Training</div>
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     LIVE SWAPS
+════════════════════════════════════════════ -->
+<section id="swaps" style="background:var(--surface);">
+  <div class="section-tag">↳ Live Swaps</div>
+  <h2 class="section-title">Active swap requests</h2>
+  <div class="swaps-grid">
+
+    <div class="swap-card reveal">
+      <div class="swap-top">
+        <div class="user-info">
+          <div class="avatar" style="background:rgba(124,92,252,0.2);color:#b39dff;">AK</div>
+          <div><div class="user-name">Arjun K.</div><div class="user-loc">📍 Bangalore, IN</div></div>
+        </div>
+        <span class="swap-badge badge-open">Open</span>
+      </div>
+      <div class="swap-exchange">
+        <div class="skill-tag skill-gives">⚡ React Dev</div>
+        <div class="swap-arrow">⇄</div>
+        <div class="skill-tag skill-wants">🎨 UI Design</div>
+      </div>
+      <div class="swap-footer">
+        <span class="swap-meta">5 hrs/week · 4 weeks</span>
+        <button class="swap-connect" onclick="connectSwap(this)">Connect</button>
+      </div>
+    </div>
+
+    <div class="swap-card reveal" style="transition-delay:0.08s;">
+      <div class="swap-top">
+        <div class="user-info">
+          <div class="avatar" style="background:rgba(240,76,138,0.2);color:#f096b7;">SM</div>
+          <div><div class="user-name">Sofia M.</div><div class="user-loc">📍 Barcelona, ES</div></div>
+        </div>
+        <span class="swap-badge badge-hot">🔥 Hot</span>
+      </div>
+      <div class="swap-exchange">
+        <div class="skill-tag skill-gives">🎵 Music Prod.</div>
+        <div class="swap-arrow">⇄</div>
+        <div class="skill-tag skill-wants">📸 Photography</div>
+      </div>
+      <div class="swap-footer">
+        <span class="swap-meta">3 hrs/week · Ongoing</span>
+        <button class="swap-connect" onclick="connectSwap(this)">Connect</button>
+      </div>
+    </div>
+
+    <div class="swap-card reveal" style="transition-delay:0.16s;">
+      <div class="swap-top">
+        <div class="user-info">
+          <div class="avatar" style="background:rgba(200,240,76,0.2);color:#b8d440;">TL</div>
+          <div><div class="user-name">Tia L.</div><div class="user-loc">📍 Toronto, CA</div></div>
+        </div>
+        <span class="swap-badge badge-open">Open</span>
+      </div>
+      <div class="swap-exchange">
+        <div class="skill-tag skill-gives">✍️ Copywriting</div>
+        <div class="swap-arrow">⇄</div>
+        <div class="skill-tag skill-wants">📊 Data Science</div>
+      </div>
+      <div class="swap-footer">
+        <span class="swap-meta">4 hrs/week · 6 weeks</span>
+        <button class="swap-connect" onclick="connectSwap(this)">Connect</button>
+      </div>
+    </div>
+
+    <div class="swap-card reveal" style="transition-delay:0.24s;">
+      <div class="swap-top">
+        <div class="user-info">
+          <div class="avatar" style="background:rgba(76,180,240,0.2);color:#7cc8ef;">RN</div>
+          <div><div class="user-name">Raj N.</div><div class="user-loc">📍 Mumbai, IN</div></div>
+        </div>
+        <span class="swap-badge badge-open">Open</span>
+      </div>
+      <div class="swap-exchange">
+        <div class="skill-tag skill-gives">🎬 Animation</div>
+        <div class="swap-arrow">⇄</div>
+        <div class="skill-tag skill-wants">🌍 Japanese</div>
+      </div>
+      <div class="swap-footer">
+        <span class="swap-meta">2 hrs/week · 8 weeks</span>
+        <button class="swap-connect" onclick="connectSwap(this)">Connect</button>
+      </div>
+    </div>
+
+    <div class="swap-card reveal" style="transition-delay:0.32s;">
+      <div class="swap-top">
+        <div class="user-info">
+          <div class="avatar" style="background:rgba(240,160,76,0.2);color:#f0b87a;">EP</div>
+          <div><div class="user-name">Elena P.</div><div class="user-loc">📍 Berlin, DE</div></div>
+        </div>
+        <span class="swap-badge badge-hot">🔥 Hot</span>
+      </div>
+      <div class="swap-exchange">
+        <div class="skill-tag skill-gives">🧘 Yoga</div>
+        <div class="swap-arrow">⇄</div>
+        <div class="skill-tag skill-wants">💻 Python</div>
+      </div>
+      <div class="swap-footer">
+        <span class="swap-meta">6 hrs/week · Ongoing</span>
+        <button class="swap-connect" onclick="connectSwap(this)">Connect</button>
+      </div>
+    </div>
+
+    <div class="swap-card reveal" style="transition-delay:0.4s;">
+      <div class="swap-top">
+        <div class="user-info">
+          <div class="avatar" style="background:rgba(92,240,180,0.2);color:#5ceebb;">JC</div>
+          <div><div class="user-name">James C.</div><div class="user-loc">📍 Austin, US</div></div>
+        </div>
+        <span class="swap-badge badge-open">Open</span>
+      </div>
+      <div class="swap-exchange">
+        <div class="skill-tag skill-gives">📈 Marketing</div>
+        <div class="swap-arrow">⇄</div>
+        <div class="skill-tag skill-wants">✏️ Illustration</div>
+      </div>
+      <div class="swap-footer">
+        <span class="swap-meta">3 hrs/week · 4 weeks</span>
+        <button class="swap-connect" onclick="connectSwap(this)">Connect</button>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+
+<!-- ════════════════════════════════════════════
+     CALL TO ACTION
+════════════════════════════════════════════ -->
+<div class="cta-section">
+  <div class="cta-inner reveal">
+    <h2>Ready to swap your first skill?</h2>
+    <p>Join thousands of people already growing through exchange. It's free, it's human, it's Nexorra.</p>
+    <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap;">
+      <button class="btn-primary" onclick="openModal('signupModal')">Create Your Profile →</button>
+      <a href="#swaps" class="btn-ghost">Browse Swaps</a>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     FOOTER
+════════════════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">Nex<span>orra</span></div>
+  <div class="footer-links">
+    <a href="#">About</a>
+    <a href="#">Blog</a>
+    <a href="#">Privacy</a>
+    <a href="#">Terms</a>
+    <a href="#" onclick="openModal('contactModal');return false;">Contact</a>
+  </div>
+  <div class="footer-copy">© 2026 Nexorra. All rights reserved.</div>
+</footer>
+
+
+<!-- ════════════════════════════════════════════
+     MODAL: SIGN UP
+════════════════════════════════════════════ -->
+<div class="overlay" id="signupModal" onclick="overlayClick(event,'signupModal')" role="dialog" aria-modal="true" aria-labelledby="signupTitle">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('signupModal')" aria-label="Close">✕</button>
+    <span class="modal-logo">Nex<span>orra</span></span>
+    <h2 id="signupTitle">Create Account</h2>
+    <p class="modal-sub">Join thousands swapping skills worldwide.</p>
+
+    <div class="alert alert-error"   id="signupError"></div>
+    <div class="alert alert-success" id="signupSuccess"></div>
+
+    <div class="form-group">
+      <label class="form-label" for="signupName">Full Name</label>
+      <input class="form-input" id="signupName" type="text"
+             placeholder="Jane Doe" autocomplete="name"/>
+      <div class="form-error" id="signupNameErr">Please enter your name.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="signupEmail">Email Address</label>
+      <input class="form-input" id="signupEmail" type="email"
+             placeholder="jane@example.com" autocomplete="email"/>
+      <div class="form-error" id="signupEmailErr">Enter a valid email address.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="signupPw">Password</label>
+      <div class="input-wrap">
+        <input class="form-input" id="signupPw" type="password"
+               placeholder="Create a strong password"
+               oninput="checkPwStrength(this.value)"
+               autocomplete="new-password"/>
+        <!-- 👁 / 🙈 toggle: calls togglePw() in JS -->
+        <button class="input-icon" type="button"
+                onclick="togglePw('signupPw',this)"
+                aria-label="Show password">👁</button>
+      </div>
+      <!-- Password strength bar (width + colour controlled by JS) -->
+      <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwFill"></div></div>
+      <div class="pw-strength-label" id="pwLabel">Enter a password</div>
+      <div class="form-error" id="signupPwErr">Password does not meet requirements.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="signupPw2">Confirm Password</label>
+      <div class="input-wrap">
+        <input class="form-input" id="signupPw2" type="password"
+               placeholder="Repeat your password"
+               autocomplete="new-password"/>
+        <button class="input-icon" type="button"
+                onclick="togglePw('signupPw2',this)"
+                aria-label="Show password">👁</button>
+      </div>
+      <div class="form-error" id="signupPw2Err">Passwords do not match.</div>
+    </div>
+
+    <button class="btn-submit" id="signupBtn" onclick="doSignup()">
+      Create Account
+    </button>
+
+    <div class="modal-switch">
+      Already have an account?
+      <button onclick="switchModal('signupModal','loginModal')">Log In</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     MODAL: LOG IN
+════════════════════════════════════════════ -->
+<div class="overlay" id="loginModal" onclick="overlayClick(event,'loginModal')" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('loginModal')" aria-label="Close">✕</button>
+    <span class="modal-logo">Nex<span>orra</span></span>
+    <h2 id="loginTitle">Welcome Back</h2>
+    <p class="modal-sub">Log in to continue swapping skills.</p>
+
+    <div class="alert alert-error" id="loginError"></div>
+
+    <div class="form-group">
+      <label class="form-label" for="loginEmail">Email Address</label>
+      <input class="form-input" id="loginEmail" type="email"
+             placeholder="jane@example.com" autocomplete="email"/>
+      <div class="form-error" id="loginEmailErr">Enter a valid email address.</div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="loginPw">Password</label>
+      <div class="input-wrap">
+        <input class="form-input" id="loginPw" type="password"
+               placeholder="Your password"
+               autocomplete="current-password"
+               onkeydown="if(event.key==='Enter') doLogin()"/>
+        <button class="input-icon" type="button"
+                onclick="togglePw('loginPw',this)"
+                aria-label="Show password">👁</button>
+      </div>
+      <div class="form-error" id="loginPwErr">Enter your password.</div>
+    </div>
+
+    <div class="form-row">
+      <label class="checkbox-label">
+        <input type="checkbox" id="rememberMe"/> Remember me
+      </label>
+      <button class="form-link"
+              onclick="switchModal('loginModal','forgotModal')">
+        Forgot password?
+      </button>
+    </div>
+
+    <button class="btn-submit" id="loginBtn" onclick="doLogin()">
+      Log In
+    </button>
+
+    <div class="modal-switch">
+      Don't have an account?
+      <button onclick="switchModal('loginModal','signupModal')">Sign Up</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     MODAL: FORGOT PASSWORD
+════════════════════════════════════════════ -->
+<div class="overlay" id="forgotModal" onclick="overlayClick(event,'forgotModal')" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('forgotModal')" aria-label="Close">✕</button>
+    <span class="modal-logo">Nex<span>orra</span></span>
+    <h2>Reset Password</h2>
+    <p class="modal-sub">We'll send a reset link to your email address.</p>
+
+    <div class="alert alert-error"   id="forgotError"></div>
+    <div class="alert alert-success" id="forgotSuccess"></div>
+
+    <div class="form-group">
+      <label class="form-label" for="forgotEmail">Email Address</label>
+      <input class="form-input" id="forgotEmail" type="email"
+             placeholder="jane@example.com"
+             onkeydown="if(event.key==='Enter') doForgot()"/>
+      <div class="form-error" id="forgotEmailErr">Enter a valid email address.</div>
+    </div>
+
+    <button class="btn-submit" id="forgotBtn" onclick="doForgot()">
+      Send Reset Link
+    </button>
+
+    <div class="modal-switch">
+      Remembered it?
+      <button onclick="switchModal('forgotModal','loginModal')">Back to Login</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     MODAL: PROFILE EDITOR
+════════════════════════════════════════════ -->
+<div class="overlay" id="profileModal" onclick="overlayClick(event,'profileModal')" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('profileModal')" aria-label="Close">✕</button>
+    <span class="modal-logo">Nex<span>orra</span></span>
+    <h2>Your Profile</h2>
+    <p class="modal-sub">Update your public information.</p>
+
+    <div class="alert alert-success" id="profileSuccess"></div>
+
+    <div class="form-group">
+      <label class="form-label" for="profileName">Full Name</label>
+      <input class="form-input" id="profileName" type="text" placeholder="Your name"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="profileEmail">Email</label>
+      <!-- Email is read-only; disabled so it can't be edited -->
+      <input class="form-input" id="profileEmail" type="email"
+             disabled style="opacity:0.5;cursor:not-allowed;"/>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="profileBio">Bio</label>
+      <textarea class="form-input" id="profileBio" rows="3"
+                placeholder="Tell the community about yourself..."></textarea>
+    </div>
+
+    <button class="btn-submit" onclick="saveProfile()">Save Changes</button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     MODAL: SKILL SWAP MANAGER
+════════════════════════════════════════════ -->
+<div class="overlay" id="skillSwapModal" onclick="overlayClick(event,'skillSwapModal')" role="dialog" aria-modal="true">
+  <div class="modal modal-wide">
+    <button class="modal-close" onclick="closeModal('skillSwapModal')" aria-label="Close">✕</button>
+    <span class="modal-logo">Nex<span>orra</span></span>
+    <h2>Skill Swap Manager</h2>
+    <p class="modal-sub">List what you offer and what you want to learn.</p>
+
+    <div class="alert alert-success" id="swapSuccess"></div>
+
+    <!-- Skills I Offer -->
+    <div class="form-group">
+      <label class="form-label">Skills I Offer</label>
+      <div class="skill-tag-input-wrap">
+        <input class="form-input" id="skillOfferInput" type="text"
+               placeholder="e.g. React, UI Design, Python…"
+               onkeydown="if(event.key==='Enter'){addSkillTag('offer');event.preventDefault();}"/>
+        <button class="btn-add-tag" onclick="addSkillTag('offer')">＋</button>
+      </div>
+      <!-- Chips rendered here by JS renderTags() -->
+      <div class="tags-list" id="offerTags"></div>
+    </div>
+
+    <!-- Skills I Want to Learn -->
+    <div class="form-group" style="margin-top:8px;">
+      <label class="form-label">Skills I Want to Learn</label>
+      <div class="skill-tag-input-wrap">
+        <input class="form-input" id="skillWantInput" type="text"
+               placeholder="e.g. Photography, Spanish, Marketing…"
+               onkeydown="if(event.key==='Enter'){addSkillTag('want');event.preventDefault();}"/>
+        <button class="btn-add-tag" onclick="addSkillTag('want')">＋</button>
+      </div>
+      <div class="tags-list" id="wantTags"></div>
+    </div>
+
+    <button class="btn-submit" onclick="saveSkills()">Save Skill Swap Profile</button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     MODAL: SETTINGS
+════════════════════════════════════════════ -->
+<div class="overlay" id="settingsModal" onclick="overlayClick(event,'settingsModal')" role="dialog" aria-modal="true">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal('settingsModal')" aria-label="Close">✕</button>
+    <span class="modal-logo">Nex<span>orra</span></span>
+    <h2>Settings</h2>
+    <p class="modal-sub">Manage your account security and preferences.</p>
+
+    <div class="alert alert-success" id="settingsSuccess"></div>
+    <div class="alert alert-error"   id="settingsError"></div>
+
+    <div style="margin-bottom:24px;">
+      <p style="font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:14px;">
+        Change Password
+      </p>
+
+      <div class="form-group">
+        <label class="form-label" for="settOldPw">Current Password</label>
+        <div class="input-wrap">
+          <input class="form-input" id="settOldPw" type="password"
+                 placeholder="Current password"/>
+          <button class="input-icon" type="button"
+                  onclick="togglePw('settOldPw',this)"
+                  aria-label="Show password">👁</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="settNewPw">New Password</label>
+        <div class="input-wrap">
+          <input class="form-input" id="settNewPw" type="password"
+                 placeholder="New password"
+                 oninput="checkPwStrength2(this.value)"/>
+          <button class="input-icon" type="button"
+                  onclick="togglePw('settNewPw',this)"
+                  aria-label="Show password">👁</button>
+        </div>
+        <div class="pw-strength-bar"><div class="pw-strength-fill" id="pwFill2"></div></div>
+        <div class="pw-strength-label" id="pwLabel2"></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="settConfPw">Confirm New Password</label>
+        <div class="input-wrap">
+          <input class="form-input" id="settConfPw" type="password"
+                 placeholder="Confirm new password"/>
+          <button class="input-icon" type="button"
+                  onclick="togglePw('settConfPw',this)"
+                  aria-label="Show password">👁</button>
+        </div>
+      </div>
+
+      <button class="btn-submit" onclick="changePassword()">Update Password</button>
+    </div>
+
+    <div class="divider">Account Actions</div>
+
+    <button class="btn-ghost"
+            style="width:100%;margin-bottom:10px;"
+            onclick="toast('📬 Contact Us opened!','info');closeModal('settingsModal');openModal('contactModal');">
+      Contact Support
+    </button>
+
+    <!-- Delete account — confirms first, then logs out -->
+    <button style="width:100%;background:rgba(255,85,85,0.1);border:1px solid rgba(255,85,85,0.25);
+                   color:var(--danger);border-radius:100px;padding:13px;font-family:inherit;
+                   font-weight:600;cursor:pointer;transition:all 0.2s;"
+            onmouseover="this.style.background='rgba(255,85,85,0.2)'"
+            onmouseout="this.style.background='rgba(255,85,85,0.1)'"
+            onclick="if(confirm('Delete your account? This cannot be undone.')){doLogout();toast('Account deleted','error');}">
+      Delete Account
+    </button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     MODAL: CONTACT US
+════════════════════════════════════════════ -->
+<div class="overlay" id="contactModal" onclick="overlayClick(event,'contactModal')" role="dialog" aria-modal="true">
+  <div class="modal modal-wide">
+    <button class="modal-close" onclick="closeModal('contactModal')" aria-label="Close">✕</button>
+    <span class="modal-logo">Nex<span>orra</span></span>
+    <h2>Contact Us</h2>
+    <p class="modal-sub">We'd love to hear from you. We usually reply within 24 hours.</p>
+
+    <div class="alert alert-success" id="contactSuccess"></div>
+
+    <div class="contact-grid">
+      <div class="form-group">
+        <label class="form-label" for="contactFirst">First Name</label>
+        <input class="form-input" id="contactFirst" type="text" placeholder="Jane"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="contactLast">Last Name</label>
+        <input class="form-input" id="contactLast" type="text" placeholder="Doe"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="contactEmail">Email</label>
+        <input class="form-input" id="contactEmail" type="email" placeholder="jane@example.com"/>
+      </div>
+      <div class="form-group">
+        <label class="form-label" for="contactSubject">Subject</label>
+        <input class="form-input" id="contactSubject" type="text" placeholder="How can we help?"/>
+      </div>
+      <div class="form-group" style="grid-column:1/-1;">
+        <label class="form-label" for="contactMsg">Message</label>
+        <textarea class="form-input" id="contactMsg" rows="4"
+                  placeholder="Tell us more…"></textarea>
+      </div>
+    </div>
+
+    <button class="btn-submit" onclick="sendContact()">Send Message ✦</button>
+  </div>
+</div>
+
+
+<!-- ════════════════════════════════════════════
+     ✦ External JavaScript (all logic lives here)
+     Placed at the end of <body> so the HTML
+     is fully loaded before the script runs.
+════════════════════════════════════════════ -->
+<script src="nexorra.js"></script>
+
+</body>
+</html>
